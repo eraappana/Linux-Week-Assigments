@@ -1,0 +1,14 @@
+[Unit]
+Description=Week 4 read-only replica application
+After=network.target mariadb.service
+Requires=mariadb.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/var/www/viikko4
+ExecStart=/var/www/viikko4/venv/bin/gunicorn --bind 127.0.0.1:8001 app:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

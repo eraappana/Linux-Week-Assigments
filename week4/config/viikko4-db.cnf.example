@@ -1,0 +1,5 @@
+[client]
+user=viikko4_reader
+password=REPLACE_WITH_LOCAL_PASSWORD
+database=viikko2
+socket=/run/mysqld/mysqld.sock

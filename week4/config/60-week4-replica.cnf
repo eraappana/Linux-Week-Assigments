@@ -1,0 +1,6 @@
+[mariadb]
+server_id = 2
+read_only = ON
+relay_log = week4-relay-bin
+bind_address = 127.0.0.1
+replicate_wild_do_table = viikko2.%

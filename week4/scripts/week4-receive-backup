@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+umask 077
+
+DEST=/var/backups/week4
+STAMP=$(date -u +%Y%m%dT%H%M%S-%N)
+TMP=$(mktemp "$DEST/.incoming.XXXXXX")
+
+cleanup() {
+    rm -f "$TMP"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+if cat > "$TMP" && tar -tzf "$TMP" > /dev/null 2>&1; then
+    FILE="website-$STAMP.tar.gz"
+    mv "$TMP" "$DEST/$FILE"
+    printf '%s SUCCESS %s\n' "$STAMP" "$FILE" >> "$DEST/receive.log"
+    printf 'Varmuuskopio vastaanotettu: %s\n' "$FILE"
+else
+    printf '%s FAILED\n' "$STAMP" >> "$DEST/receive.log"
+    exit 1
+fi

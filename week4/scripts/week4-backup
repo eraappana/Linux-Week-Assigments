@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+exec >> /var/log/week4-backup.log 2>&1
+echo "$(date -Is) START"
+
+trap 'echo "$(date -Is) FAILED"' ERR
+
+exec 9>/run/lock/week4-backup.lock
+if ! flock -n 9; then
+    echo "$(date -Is) SKIPPED: edellinen ajo on kesken"
+    exit 0
+fi
+
+tar \
+    --exclude='*/venv' \
+    --exclude='*/.venv' \
+    --exclude='*/__pycache__' \
+    --exclude='*/.git' \
+    -czf - -C /var/www html viikko2 viikko3 |
+ssh -T \
+    -i /root/.ssh/week4_backup \
+    -o IdentitiesOnly=yes \
+    -o BatchMode=yes \
+    -o StrictHostKeyChecking=yes \
+    -o ConnectTimeout=15 \
+    webbackup@192.168.1.196
+
+echo "$(date -Is) SUCCESS"
