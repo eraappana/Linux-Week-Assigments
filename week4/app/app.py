@@ -60,6 +60,32 @@ def index():
 
         <p><a href="http://195.148.21.103/viikko2/">A:n laskurisivu</a></p>
         <p><a href="http://193.166.25.189/viikko4/">B:n laskurisivu</a></p>
+<h2>Tehtävän toteutus</h2>
+<p>Loin B:n cPoudassa A:n snapshotista. Palvelimilla on omat IP-osoitteet.</p>
+
+<p>Sivut ovat /var/www-kansiossa. Varmuuskopiot tallennetaan
+B:n /var/backups/week4-kansioon tunnin välein cronilla.
+Kansion oikeus on 700 ja arkistojen 600.
+Siirrossa käytetään erillistä webbackup-käyttäjää ja rajattua SSH-avainta.</p>
+
+<p>MariaDB siirtää laskurin muutokset A:lta B:lle jatkuvasti.
+Replikointitunnus sallitaan vain B:n sisäisestä IP-osoitteesta.
+B:n tietokanta on read-only ja sivun tunnuksella on vain SELECT-oikeus.
+Replikointi ei korvaa vanhoja varmuuskopioita, koska myös poistot siirtyvät.</p>
+
+<p>Testasin molemmat sivut, laskurin päivittymisen ja sen,
+ettei B kasvata laskuria. Replikoinnin molemmat säikeet olivat Yes.
+Tiedoston palautus onnistui ja sisältö vastasi alkuperäistä.
+B:n sivu, replikointi ja varmuuskopioiden vastaanotto toimivat uudelleenkäynnistyksen jälkeen.</p>
+
+<p>Ensimmäinen automaattinen varmuuskopio onnistui 22.11.2026 klo 21.00.
+Toinen automaattinen ajo tarkistetaan vielä.</p>
+
+<p>Opin tarkistamaan MariaDB:n tallennuskansion:
+tässä se oli /var/lib/mariadb eikä /var/lib/mysql.</p>
+
+<p><a href="https://github.com/eraappana/Linux-Week-Assigments/tree/main/week4">
+Tehtävän koodit GitHubissa</a></p>
     </main>
 </body>
 </html>""")
