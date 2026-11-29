@@ -6,7 +6,14 @@ from pathlib import Path
 
 import pymysql
 import requests
-from flask import Flask, Response, jsonify, render_template, request, stream_with_context
+from flask import (
+    Flask,
+    Response,
+    jsonify,
+    render_template,
+    request,
+    stream_with_context,
+)
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import db
