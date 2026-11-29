@@ -1,0 +1,14 @@
+.env*
+*.env
+*.pem
+*.key
+*.sql.gz
+*.dump
+cpouta_deploy*
+id_ed25519*
+id_rsa*
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+REVISION

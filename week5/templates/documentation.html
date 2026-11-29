@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}JobBot - Documentation{% endblock %}
+{% block content %}
+<h1>JobBot documentation</h1>
+<p><a href="{{ url_for('index') }}">Open the chat</a> · <a href="https://github.com/eraappana/Linux-Week-Assigments">GitHub repository</a> · <a href="https://www.villemajava.com/linuxcicd/ollama">Course guide</a></p>
+<section>
+  <h2>Request path</h2>
+  <p>The browser sends requests to Nginx under /viikko5/. Nginx forwards them over
+  a Unix socket to Gunicorn and Flask. Flask uses the local Ollama HTTP API to
+  generate replies and the MariaDB Unix socket to load and save conversations.</p>
+  <p>The existing Nginx site includes the Week 5 snippet. A forwarded prefix
+  lets Flask generate links to the chat, documentation, static files and API.</p>
+</section>
+<section>
+  <h2>CI and deployment</h2>
+  <p>Every push and pull request runs Ruff, pytest with mocked Ollama and MariaDB,
+  and syntax checks. The deploy job depends on the test job and runs for pushes to
+  main. It copies the committed directory over SSH, installs dependencies and
+  applies the schema. It tests Nginx before reloading and restarts jobbot.service.
+  The workflow checks the public health endpoint against the SHA supplied by GitHub.</p>
+</section>
+<section>
+  <h2>Users and configuration</h2>
+  <p>Gunicorn runs as the non-login user jobbot. The socket group is www-data so
+  Nginx can connect. The environment file is owned by root:jobbot with mode 0640.
+  The MariaDB account jobbot@localhost can select and insert in the jobbot database.
+  The deployment key and pinned SSH host key are stored in GitHub Actions secrets.</p>
+  <p>The selected model is llama3.2:1b. The model gave a clear English answer in testing. Gemma 4 E2B responded in Finnish but was too slow on this CPU, and Llama's Finnish answer was inconsistent. Before installation, the server had 6.9 GiB available memory and 74 G available disk space. With only Llama loaded, 5.4 GiB RAM was available. SSH reachability and database replication are pending verification.</p>
+</section>
+<section>
+  <h2>Test results and server evidence</h2>
+  <h3>Memory with only Llama loaded</h3>
+  <pre>$ ollama ps &amp;&amp; free -h
+NAME           ID              SIZE      PROCESSOR    CONTEXT    RUNNER
+llama3.2:1b    baf6a787fdff    1.5 GB    100% CPU     4096       llamacpp
+
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       2.1Gi       4.8Gi       4.1Mi       1.0Gi       5.4Gi
+Swap:             0B          0B          0B</pre>
+  <p>Server verification is pending. The repository README lists the checks and
+  commands for collecting evidence after deployment.</p>
+</section>
+{% endblock %}

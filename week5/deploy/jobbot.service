@@ -1,0 +1,22 @@
+[Unit]
+Description=JobBot
+After=network.target mariadb.service ollama.service
+Wants=mariadb.service ollama.service
+
+[Service]
+User=jobbot
+Group=www-data
+SupplementaryGroups=jobbot
+WorkingDirectory=/opt/jobbot/current
+EnvironmentFile=/etc/jobbot/chat.env
+RuntimeDirectory=jobbot
+RuntimeDirectoryMode=0750
+ExecStart=/opt/jobbot/current/.venv/bin/gunicorn --worker-class gthread --threads 4 --timeout 180 --bind unix:/run/jobbot/gunicorn.sock --umask 007 app:app
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

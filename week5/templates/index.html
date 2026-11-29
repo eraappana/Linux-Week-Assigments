@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My Web Project Week 5 — JobBot</h1>
+<p>CI/CD in Linux and a locally hosted language model</p>
+<p>I built a web chat that runs on my CSC cPouta server.</p>
+<nav aria-label="Project links">
+  <p><a href="/viikko3/">View my Week 3 project</a></p>
+  <p><a href="{{ url_for('documentation') }}">Documentation and test results</a></p>
+  <p><a href="https://github.com/eraappana/Linux-Week-Assigments/tree/main/week5">View the source code on GitHub</a></p>
+</nav>
+<section aria-labelledby="chat-title">
+  <h2 id="chat-title">JobBot chat</h2>
+  <p>Model <code>{{ model }}</code></p>
+  <ol id="messages" aria-label="Conversation"></ol>
+  <form id="chat-form" data-chat="{{ url_for('chat') }}" data-history="{{ url_for('history') }}">
+    <label for="message">Your message</label>
+    <textarea id="message" name="message" maxlength="2000" rows="3" required></textarea>
+    <button type="submit" disabled>Send message</button>
+  </form>
+  <p id="status" role="status"></p>
+</section>
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

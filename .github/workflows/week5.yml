@@ -1,0 +1,62 @@
+name: JobBot CI/CD
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: week5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+      - run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          node --check static/app.js
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: jobbot-production
+    concurrency:
+      group: jobbot-production
+      cancel-in-progress: false
+    env:
+      HOST: ${{ secrets.CPOUTA_HOST }}
+      SSH_USER: ${{ secrets.CPOUTA_USER }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        env:
+          KEY: ${{ secrets.CPOUTA_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.CPOUTA_KNOWN_HOSTS }}
+        run: |
+          test -n "$KEY" && test -n "$KNOWN_HOSTS"
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/week5
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' 'Host *' '  BatchMode yes' '  StrictHostKeyChecking yes' '  IdentitiesOnly yes' '  IdentityFile ~/.ssh/week5' >> ~/.ssh/config
+      - name: Copy code and deploy
+        run: |
+          git archive "$GITHUB_SHA" week5/ | ssh "$SSH_USER@$HOST" "bash -c 'set -eu; incoming=\$(mktemp -d); trap \"rm -rf -- \\\$incoming\" EXIT; tar -xf - -C \"\$incoming\"; sudo -n bash \"\$incoming/week5/scripts/deploy.sh\" \"\$incoming/week5\" $GITHUB_SHA'"
+      - name: Verify public deployment
+        run: |
+          base="http://$HOST/viikko5"
+          revision=$(curl -fsS --retry 5 --max-time 10 "$base/health")
+          test "$revision" = "$GITHUB_SHA"
+          page=$(curl -fsS --max-time 10 "$base/")
+          grep -q 'id="chat-form"' <<< "$page"
+          curl -fsS --max-time 10 "$base/static/app.js" -o /dev/null
+          curl -fsS --max-time 10 "$base/static/style.css" -o /dev/null
+          echo "Verified running commit $revision"
