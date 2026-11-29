@@ -77,7 +77,3 @@ def test_outage_does_not_save_partial_turn(client, monkeypatch):
     result = client.post("/api/chat", json={"message": "Hi"})
     assert "error" in json.loads(result.data)
     assert client.get("/api/history").get_json() == []
-
-
-def test_demonstrate_deploy_gate():
-    assert app.MODEL == "intentional-ci-failure", "Intentional deployment gate test"
